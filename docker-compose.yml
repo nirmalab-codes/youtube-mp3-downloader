@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - downloads:/app/downloads
+      - db_data:/app
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///app.db
+      - RATE_LIMIT_DELAY=3.0
+      - MAX_CONCURRENT_DOWNLOADS=2
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  downloads:
+  db_data:
