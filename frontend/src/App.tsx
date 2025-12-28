@@ -2,13 +2,19 @@ import { useState, useCallback, useMemo } from 'react';
 import { PlaylistInput } from './components/PlaylistInput';
 import { VideoList } from './components/VideoList';
 import { DownloadProgress } from './components/DownloadProgress';
+import { DownloadConfirmDialog } from './components/DownloadConfirmDialog';
 import { usePlaylist } from './hooks/usePlaylist';
 import { useStartDownload, useCancelDownload } from './hooks/useDownload';
 import { useVideoSelection } from './hooks/useVideoSelection';
 import { useSSE } from './hooks/useSSE';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Download, Loader2, RotateCcw, Music } from 'lucide-react';
+import {
+  Download04Icon,
+  Loading03Icon,
+  ArrowReloadHorizontalIcon,
+  MusicNote01Icon,
+} from 'hugeicons-react';
 import type { VideoDownloadStatus, SessionStatus, ProgressEvent } from './types';
 
 type AppState = 'input' | 'preview' | 'downloading';
@@ -21,6 +27,7 @@ export default function App() {
   // Session status from SSE updates
   const [sessionStatus, setSessionStatus] = useState<SessionStatus | null>(null);
   const [videoStatuses, setVideoStatuses] = useState<Record<string, VideoDownloadStatus>>({});
+  const [showDownloadConfirm, setShowDownloadConfirm] = useState(false);
 
   // Hooks
   const { playlist, isLoading: playlistLoading, error: playlistError, fetchPlaylist, reset: resetPlaylist } = usePlaylist();
@@ -148,13 +155,13 @@ export default function App() {
         <div className="max-w-4xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Music className="w-5 h-5" />
+              <MusicNote01Icon className="w-5 h-5" />
               <span className="font-semibold">YouTube MP3</span>
             </div>
 
             {state !== 'input' && (
               <Button variant="ghost" size="sm" onClick={handleNewDownload}>
-                <RotateCcw className="h-4 w-4" />
+                <ArrowReloadHorizontalIcon className="h-4 w-4" />
                 Start Over
               </Button>
             )}
@@ -167,12 +174,6 @@ export default function App() {
         {/* Input state */}
         {state === 'input' && (
           <div className="py-12">
-            <div className="text-center mb-6">
-              <h1 className="text-xl font-semibold mb-1">Download YouTube Playlists as MP3</h1>
-              <p className="text-muted-foreground text-sm">
-                Enter a playlist or video URL to get started
-              </p>
-            </div>
             <PlaylistInput
               onSubmit={handleFetchPlaylist}
               isLoading={playlistLoading}
@@ -204,18 +205,18 @@ export default function App() {
                     </div>
                   </div>
                   <Button
-                    onClick={handleStartDownload}
+                    onClick={() => setShowDownloadConfirm(true)}
                     disabled={videoSelection.selectedCount === 0 || startDownload.isPending}
                     size="sm"
                   >
                     {startDownload.isPending ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loading03Icon className="h-4 w-4 animate-spin" />
                         Starting...
                       </>
                     ) : (
                       <>
-                        <Download className="h-4 w-4" />
+                        <Download04Icon className="h-4 w-4" />
                         Download ({videoSelection.selectedCount})
                       </>
                     )}
@@ -265,6 +266,17 @@ export default function App() {
           For personal use only
         </div>
       </footer>
+
+      {/* Download confirmation dialog */}
+      <DownloadConfirmDialog
+        open={showDownloadConfirm}
+        onOpenChange={setShowDownloadConfirm}
+        onConfirm={() => {
+          setShowDownloadConfirm(false);
+          handleStartDownload();
+        }}
+        videoCount={videoSelection.selectedCount}
+      />
     </div>
   );
 }

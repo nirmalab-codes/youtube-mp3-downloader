@@ -73,7 +73,7 @@ export function VideoList({
 
       {/* Video list */}
       <CardContent className="p-0">
-        <div className="max-h-[60vh] overflow-y-auto">
+        <div className="max-h-[60vh] overflow-y-auto overflow-x-hidden">
           {videos.map((video) => (
             <VideoItem
               key={video.id}

@@ -3,7 +3,14 @@ import { api } from '../api/client';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Download, Check, Pause, ArrowDown, Music } from 'lucide-react';
+import {
+  Download04Icon,
+  Tick02Icon,
+  PauseIcon,
+  ArrowDown01Icon,
+  MusicNote01Icon,
+  AlertCircleIcon,
+} from 'hugeicons-react';
 
 interface VideoItemProps {
   video: VideoInfo;
@@ -23,14 +30,14 @@ function formatDuration(seconds: number): string {
 function getStatusIcon(status?: string) {
   switch (status) {
     case 'done':
-      return <Check className="h-4 w-4 text-green-600" />;
+      return <Tick02Icon className="h-4 w-4 text-green-600" />;
     case 'downloading':
     case 'converting':
-      return <Pause className="h-4 w-4 text-foreground" />;
+      return <PauseIcon className="h-4 w-4 text-foreground" />;
     case 'queued':
-      return <ArrowDown className="h-4 w-4 text-muted-foreground" />;
+      return <ArrowDown01Icon className="h-4 w-4 text-muted-foreground" />;
     case 'error':
-      return <span className="text-destructive text-xs">!</span>;
+      return <AlertCircleIcon className="h-4 w-4 text-destructive" />;
     default:
       return null;
   }
@@ -74,7 +81,7 @@ export function VideoItem({
           disabled={disabled}
         />
         <div className="flex items-center gap-3 min-w-0">
-          <Music className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+          <MusicNote01Icon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
           <span className="text-sm truncate" title={video.title}>
             {video.title}
           </span>
@@ -82,7 +89,7 @@ export function VideoItem({
         <span className="text-sm text-muted-foreground text-right">
           {formatDuration(video.duration)}
         </span>
-        <span className="text-sm text-muted-foreground">
+        <span className="text-sm text-muted-foreground truncate" title={video.channel}>
           {video.channel}
         </span>
       </div>
@@ -96,7 +103,7 @@ export function VideoItem({
         {getStatusIcon(downloadStatus.status)}
       </div>
       <div className="flex items-center gap-3 min-w-0">
-        <Music className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+        <MusicNote01Icon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
         <span className="text-sm truncate" title={video.title}>
           {video.title}
         </span>
@@ -117,7 +124,7 @@ export function VideoItem({
         {isDone && sessionId && (
           <Button size="sm" variant="ghost" className="h-7 px-2" asChild>
             <a href={api.getMP3Url(sessionId, video.id)} download>
-              <Download className="h-3.5 w-3.5" />
+              <Download04Icon className="h-3.5 w-3.5" />
             </a>
           </Button>
         )}

@@ -1,7 +1,22 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Loader2, Search } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import {
+  YoutubeIcon,
+  Loading03Icon,
+  MusicNote01Icon,
+  Download04Icon,
+  FileZipIcon,
+  Clock01Icon,
+  HelpCircleIcon,
+} from 'hugeicons-react';
 
 interface PlaylistInputProps {
   onSubmit: (url: string) => void;
@@ -10,50 +25,133 @@ interface PlaylistInputProps {
 }
 
 export function PlaylistInput({ onSubmit, isLoading, error }: PlaylistInputProps) {
-  const [url, setUrl] = useState('');
+  const [urls, setUrls] = useState('');
 
-  const isValidUrl = url.includes('youtube.com') || url.includes('youtu.be');
+  // Parse and validate URLs
+  const parsedUrls = urls
+    .split('\n')
+    .map((u) => u.trim())
+    .filter((u) => u.includes('youtube.com') || u.includes('youtu.be'));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isValidUrl) {
-      onSubmit(url.trim());
+    if (parsedUrls.length > 0) {
+      // Submit the first valid URL for now
+      onSubmit(parsedUrls[0]);
     }
   };
 
   return (
-    <Card className="w-full max-w-xl mx-auto shadow-sm">
-      <CardContent className="pt-6">
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="Paste YouTube playlist or video URL..."
+    <div className="w-full max-w-xl mx-auto space-y-4">
+      {/* Description */}
+      <div className="text-center space-y-2">
+        <div className="flex items-center justify-center gap-2 text-muted-foreground">
+          <YoutubeIcon className="h-5 w-5" />
+          <span className="text-sm">Paste YouTube URLs below</span>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Supports playlists, single videos, and multiple URLs (one per line)
+        </p>
+      </div>
+
+      {/* Input Card */}
+      <Card className="shadow-sm">
+        <CardContent className="pt-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Textarea
+                value={urls}
+                onChange={(e) => setUrls(e.target.value)}
+                placeholder={"https://youtube.com/playlist?list=...\nhttps://youtube.com/watch?v=...\nhttps://youtu.be/..."}
+                rows={4}
                 disabled={isLoading}
-                className="w-full h-10 pl-10 pr-4 rounded-md border border-input bg-background text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="resize-none font-mono text-sm"
               />
+              <p className="text-xs text-muted-foreground">
+                {parsedUrls.length > 0
+                  ? `${parsedUrls.length} valid URL${parsedUrls.length > 1 ? 's' : ''} detected`
+                  : 'Enter one or more YouTube URLs to get started'}
+              </p>
             </div>
+
+            {error && (
+              <p className="text-sm text-destructive">{error}</p>
+            )}
+
             <Button
               type="submit"
-              disabled={isLoading || !isValidUrl}
+              disabled={isLoading || parsedUrls.length === 0}
+              className="w-full"
+              size="lg"
             >
               {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <>
+                  <Loading03Icon className="h-4 w-4 animate-spin" />
+                  Loading...
+                </>
               ) : (
                 'Get Playlist'
               )}
             </Button>
-          </div>
+          </form>
+        </CardContent>
+      </Card>
 
-          {error && (
-            <p className="text-sm text-destructive">{error}</p>
-          )}
-        </form>
-      </CardContent>
-    </Card>
+      {/* FAQ Accordion */}
+      <Card className="shadow-sm">
+        <CardContent className="pt-4 pb-2">
+          <div className="flex items-center gap-2 mb-2">
+            <HelpCircleIcon className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium">Frequently Asked Questions</span>
+          </div>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="item-1">
+              <AccordionTrigger className="text-sm">
+                <div className="flex items-center gap-2">
+                  <MusicNote01Icon className="h-4 w-4 text-muted-foreground" />
+                  What formats are supported?
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                All videos are converted to high-quality MP3 format (320kbps). The audio is extracted directly from YouTube and converted using FFmpeg.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-2">
+              <AccordionTrigger className="text-sm">
+                <div className="flex items-center gap-2">
+                  <Download04Icon className="h-4 w-4 text-muted-foreground" />
+                  How do I download my files?
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                After the download completes, you can download each MP3 individually or get all files as a single ZIP archive.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-3">
+              <AccordionTrigger className="text-sm">
+                <div className="flex items-center gap-2">
+                  <FileZipIcon className="h-4 w-4 text-muted-foreground" />
+                  Can I download entire playlists?
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                Yes! Just paste a playlist URL and you'll see all videos. You can select all or choose specific videos to download.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-4" className="border-b-0">
+              <AccordionTrigger className="text-sm">
+                <div className="flex items-center gap-2">
+                  <Clock01Icon className="h-4 w-4 text-muted-foreground" />
+                  How long are files kept?
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                Downloaded files are temporarily stored and automatically deleted after 24 hours. Make sure to download them before they expire.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

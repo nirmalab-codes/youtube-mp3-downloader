@@ -21,7 +21,7 @@ A modern web application to download YouTube playlists and convert them to MP3 f
 ### Input Screen
 Enter a YouTube playlist or video URL to get started.
 
-![Input Screen](assets/Screenshot%202025-12-28%20at%2022.19.56.png)
+![Input Screen](assets/Screenshot%202025-12-28%20at%2023.02.24.png)
 
 ### Preview Screen
 Select videos to download with checkboxes. View duration and channel info.
@@ -144,7 +144,8 @@ youtube-mp3-downloader/
 │   │       ├── PlaylistInput.tsx
 │   │       ├── VideoList.tsx
 │   │       ├── VideoItem.tsx
-│   │       └── DownloadProgress.tsx
+│   │       ├── DownloadProgress.tsx
+│   │       └── DownloadConfirmDialog.tsx
 │   ├── package.json
 │   └── Dockerfile
 │

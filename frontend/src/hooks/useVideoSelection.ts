@@ -1,8 +1,17 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import type { VideoInfo } from '../types';
 
 export function useVideoSelection(videos: VideoInfo[]) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  // Reset selection when videos change (new playlist loaded) - auto select all
+  useEffect(() => {
+    if (videos.length > 0) {
+      setSelected(new Set(videos.map((v) => v.id)));
+    } else {
+      setSelected(new Set());
+    }
+  }, [videos]);
 
   const toggleVideo = useCallback((id: string) => {
     setSelected((prev) => {
