@@ -18,3 +18,8 @@ MAX_CONCURRENT_DOWNLOADS = int(os.getenv("MAX_CONCURRENT_DOWNLOADS", "2"))
 
 # File cleanup (24 hours)
 FILE_RETENTION_HOURS = int(os.getenv("FILE_RETENTION_HOURS", "24"))
+
+# YouTube cookies file (optional - for accessing restricted videos)
+YOUTUBE_COOKIES_FILE = os.getenv("YOUTUBE_COOKIES_FILE", "")
+_cookies_path = Path(YOUTUBE_COOKIES_FILE) if YOUTUBE_COOKIES_FILE else None
+COOKIES_FILE = _cookies_path if _cookies_path and _cookies_path.exists() else None

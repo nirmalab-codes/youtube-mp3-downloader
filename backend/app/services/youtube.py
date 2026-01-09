@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import yt_dlp
 
-from app.config import DOWNLOADS_DIR
+from app.config import DOWNLOADS_DIR, COOKIES_FILE
 
 
 @dataclass
@@ -54,6 +54,10 @@ async def get_playlist_info(url: str) -> PlaylistInfo:
         'extract_flat': True,  # Don't download, just get info
         'ignoreerrors': True,
     }
+
+    # Add cookies if available
+    if COOKIES_FILE:
+        ydl_opts['cookiefile'] = str(COOKIES_FILE)
 
     def _extract():
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -168,6 +172,10 @@ async def download_video_as_mp3(
         'no_warnings': True,
         'ignoreerrors': False,
     }
+
+    # Add cookies if available
+    if COOKIES_FILE:
+        ydl_opts['cookiefile'] = str(COOKIES_FILE)
 
     video_url = f"https://www.youtube.com/watch?v={video_id}"
 

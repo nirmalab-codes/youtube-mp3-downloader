@@ -15,8 +15,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY ./app ./app
 
-# Create downloads directory
-RUN mkdir -p downloads
+# Create downloads and data directories
+RUN mkdir -p downloads data
 
 # Expose port
 EXPOSE 8000
